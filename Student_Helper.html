@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Talent Helper — Classwise</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f172a;          /* slate-900 */
+      --card:#111827;        /* gray-900 */
+      --muted:#94a3b8;       /* slate-400 */
+      --text:#e5e7eb;        /* gray-200 */
+      --accent:#22d3ee;      /* cyan-400 */
+      --accent-2:#a78bfa;    /* violet-400 */
+      --good:#34d399;        /* green */
+      --danger:#ef4444;      /* red */
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:linear-gradient(180deg,#0b1223 0%,#0f172a 60%,#0b1223 100%);color:var(--text);font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100%}
+    a{color:inherit}
+
+    header{
+      position:sticky;top:0;z-index:40;backdrop-filter:saturate(160%) blur(12px);
+      background:rgba(15,23,42,.7);border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .nav{max-width:1150px;margin:auto;display:flex;align-items:center;gap:16px;padding:14px 18px}
+    .logo{display:flex;align-items:center;gap:10px;font-weight:700}
+    .logo-badge{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:var(--shadow)}
+    .spacer{flex:1}
+    .tag{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:.85rem}
+
+    .container{max-width:1150px;margin:22px auto;padding:0 18px}
+
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+    .col-12{grid-column:span 12}
+    .col-7{grid-column:span 7}
+    .col-5{grid-column:span 5}
+    @media (max-width: 900px){.col-7,.col-5{grid-column:span 12}}
+
+    label{font-size:.9rem;color:#cbd5e1}
+    input,select,textarea{
+      width:100%;margin-top:6px;background:#0b1020;border:1px solid rgba(255,255,255,.1);color:var(--text);
+      border-radius:12px;padding:12px 12px;outline:none;transition:.2s
+    }
+    input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+
+    .btn{appearance:none;border:none;border-radius:14px;padding:12px 16px;font-weight:600;cursor:pointer;transition:.2s; box-shadow:var(--shadow)}
+    .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0b1020}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,.14);color:var(--text)}
+    .btn-danger{background:var(--danger);color:#fff}
+    .btn:active{transform:translateY(1px)}
+
+    .hidden{display:none}
+
+    /* Auth */
+    .auth-wrap{max-width:460px;margin:46px auto}
+    .auth-title{font-size:clamp(24px,4vw,34px);font-weight:800;margin:0 0 8px}
+    .auth-sub{color:var(--muted);margin-bottom:16px}
+
+    /* Dashboard */
+    .tabs{display:flex;gap:8px;overflow:auto;padding-bottom:8px}
+    .tab{white-space:nowrap;padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);cursor:pointer}
+    .tab.active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(34,211,238,.25) inset}
+
+    .feed{margin-top:18px;display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+    .post{grid-column:span 6;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+    @media (max-width:900px){.post{grid-column:span 12}}
+    .media{position:relative;background:#000}
+    .media iframe,.media video{width:100%;height:280px;display:block}
+    .badge{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.18);padding:6px 10px;border-radius:999px;font-size:.8rem}
+    .content{padding:14px 14px 8px}
+    .title{font-size:1.05rem;font-weight:700;margin:2px 0 8px}
+    .meta{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:.9rem}
+    .actions{display:flex;gap:10px;align-items:center;margin-top:10px}
+    .reaction{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.12);padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.04);cursor:pointer}
+    .reaction:hover{border-color:var(--accent)}
+    .empty{opacity:.7; text-align:center; padding:36px; border:1px dashed rgba(255,255,255,.15); border-radius:16px}
+
+    footer{opacity:.7;text-align:center;margin:36px 0 24px;color:var(--muted);font-size:.9rem}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="logo">
+        <div class="logo-badge">🎬</div>
+        <div>Student Talent Helper</div>
+      </div>
+      <div class="spacer"></div>
+      <span class="tag" id="userBadge" title="Logged-in user">Not logged in</span>
+      <button class="btn btn-ghost" id="logoutBtn" style="display:none">Logout</button>
+    </div>
+  </header>
+
+  <!-- AUTH VIEWS -->
+  <main id="authView" class="auth-wrap">
+    <div class="card">
+      <h1 class="auth-title">Welcome 👋</h1>
+      <p class="auth-sub">Login or create a new account to share your singing, dance, poetry, or acting videos. You can post anonymously too!</p>
+      <div class="grid">
+        <div class="col-12">
+          <label>Full Name
+            <input id="authName" placeholder="e.g., Ananya Verma" />
+          </label>
+        </div>
+        <div class="col-6">
+          <label>Class (1 to 12)
+            <select id="authClass"></select>
+          </label>
+        </div>
+        <div class="col-6">
+          <label>Password
+            <input id="authPass" type="password" placeholder="Create a password" />
+          </label>
+        </div>
+        <div class="col-6">
+          <button class="btn btn-primary" id="signupBtn">Sign Up</button>
+        </div>
+        <div class="col-6" style="text-align:right">
+          <button class="btn btn-ghost" id="loginBtn">Login</button>
+        </div>
+        <div class="col-12" style="color:#cbd5e1;font-size:.9rem">* This demo stores users locally in your browser only (no server). For a real app, connect Firebase/Auth later.</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- DASHBOARD VIEW -->
+  <main id="appView" class="container hidden">
+    <section class="card">
+      <div class="grid">
+        <div class="col-7">
+          <h2 style="margin:0 0 10px">Create a Post</h2>
+          <div class="grid">
+            <div class="col-6">
+              <label>Title
+                <input id="title" placeholder="e.g., My first dance cover" />
+              </label>
+            </div>
+            <div class="col-3">
+              <label>Category
+                <select id="category">
+                  <option>Singing</option>
+                  <option>Dance</option>
+                  <option>Poetry</option>
+                  <option>Acting</option>
+                  <option>Other</option>
+                </select>
+              </label>
+            </div>
+            <div class="col-3">
+              <label>Post to Class
+                <select id="postClass"></select>
+              </label>
+            </div>
+            <div class="col-12">
+              <label>Video Link (YouTube / MP4 URL)
+                <input id="videoUrl" placeholder="https://... (or use file below)" />
+              </label>
+            </div>
+            <div class="col-12">
+              <label>Upload Video File (optional)
+                <input id="videoFile" type="file" accept="video/*" />
+              </label>
+            </div>
+            <div class="col-6">
+              <label>Your Name (optional)
+                <input id="author" placeholder="Leave empty to stay anonymous" />
+              </label>
+            </div>
+            <div class="col-6" style="display:flex;align-items:flex-end">
+              <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:12px;width:100%;justify-content:space-between">
+                <span>Post as Anonymous?</span>
+                <input id="anon" type="checkbox" checked />
+              </label>
+            </div>
+            <div class="col-12">
+              <label>Description
+                <textarea id="desc" placeholder="Say something about your video (optional)"></textarea>
+              </label>
+            </div>
+            <div class="col-6"><button class="btn btn-primary" id="publishBtn">Publish</button></div>
+            <div class="col-6" style="text-align:right"><button class="btn btn-danger" id="clearBtn">Clear All Local Posts</button></div>
+          </div>
+        </div>
+        <div class="col-5">
+          <h2 style="margin:0 0 10px">Browse by Class</h2>
+          <div class="tabs" id="classTabs"></div>
+          <div class="tag" id="activeClassTag" style="display:inline-block;margin-top:8px">Class 1</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="feed" id="feed">
+      <div class="col-12 empty" id="emptyState">No posts in this class yet. Be the first to share! ✨</div>
+    </section>
+  </main>
+
+  <footer>Made for students to support each other • Wow someone today 😮</footer>
+
+  <script>
+    // ===== Storage Keys =====
+    const UKEY = 'sth_users_v1';
+    const SKEY = 'sth_session_v1';
+    const PKEY = 'sth_posts_v1'; // all posts, each has classId 1..12
+
+    // ===== Utilities =====
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    function load(key, fallback){
+      try{ return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }catch{ return fallback; }
+    }
+    function save(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+
+    function toast(msg){
+      const el = document.createElement('div');
+      el.textContent = msg;
+      el.style.cssText = 'position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.78);border:1px solid rgba(255,255,255,.18);padding:10px 14px;border-radius:12px;z-index:9999;box-shadow:var(--shadow)';
+      document.body.appendChild(el); setTimeout(()=>el.remove(), 1800);
+    }
+
+    function escapeHtml(str){
+      return (str||'').replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]));
+    }
+
+    function isYouTube(url){ try{ const u=new URL(url); return /youtube\.com|youtu\.be/.test(u.hostname);}catch{ return false; } }
+
+    function videoMarkup(src){
+      if(isYouTube(src)){
+        try{
+          let id; const u = new URL(src);
+          if(u.hostname.includes('youtu.be')) id = u.pathname.slice(1); else id = u.searchParams.get('v');
+          return <iframe src="https://www.youtube.com/embed/${id}" title="YouTube video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>;
+        }catch{}
+      }
+      return <video controls src="${src}"></video>;
+    }
+
+    // ===== Auth Logic (local only) =====
+    function classesOptions(){
+      const opts = Array.from({length:12}, (_,i)=><option value="${i+1}">Class ${i+1}</option>).join('');
+      $('#authClass').innerHTML = opts;
+      $('#postClass').innerHTML = opts;
+    }
+
+    function updateHeader(){
+      const session = load(SKEY, null);
+      const badge = $('#userBadge');
+      if(session){
+        badge.textContent = ${session.name} • Class ${session.classId};
+        $('#logoutBtn').style.display='inline-block';
+      }else{
+        badge.textContent = 'Not logged in';
+        $('#logoutBtn').style.display='none';
+      }
+    }
+
+    function show(view){
+      $('#authView').classList.add('hidden');
+      $('#appView').classList.add('hidden');
+      $(view).classList.remove('hidden');
+    }
+
+    function ensureAuth(){
+      const s = load(SKEY, null);
+      if(s){ show('#appView'); updateHeader(); initDashboard(); }
+      else { show('#authView'); updateHeader(); }
+    }
+
+    // Signup
+    $('#signupBtn').addEventListener('click', ()=>{
+      const name = $('#authName').value.trim();
+      const classId = parseInt($('#authClass').value||'1',10);
+      const pass = $('#authPass').value;
+      if(!name || !pass){ toast('Please enter name and password'); return; }
+      const users = load(UKEY, []);
+      if(users.find(u=>u.name.toLowerCase()===name.toLowerCase())){ toast('User already exists. Try login.'); return; }
+      users.push({ name, classId, pass }); save(UKEY, users);
+      save(SKEY, { name, classId });
+      toast('Signed up & logged in ✅'); ensureAuth();
+    });
+
+    // Login
+    $('#loginBtn').addEventListener('click', ()=>{
+      const name = $('#authName').value.trim();
+      const classId = parseInt($('#authClass').value||'1',10);
+      const pass = $('#authPass').value;
+      const users = load(UKEY, []);
+      const found = users.find(u=>u.name.toLowerCase()===name.toLowerCase() && u.pass===pass);
+      if(!found){ toast('Invalid name or password'); return; }
+      save(SKEY, { name: found.name, classId: found.classId });
+      toast('Logged in ✅'); ensureAuth();
+    });
+
+    // Logout
+    $('#logoutBtn').addEventListener('click', ()=>{ localStorage.removeItem(SKEY); ensureAuth(); });
+
+    // ===== Dashboard & Posts =====
+    function initDashboard(){
+      // Fill class selects and tabs
+      classesOptions();
+      const session = load(SKEY, null);
+      if(session){ $('#authClass').value = session.classId; $('#postClass').value = session.classId; }
+
+      // Build tabs 1..12
+      const tabs = $('#classTabs'); tabs.innerHTML = '';
+      for(let c=1;c<=12;c++){
+        const b = document.createElement('button');
+        b.className='tab'; b.textContent = Class ${c}; b.dataset.cid=c;
+        b.addEventListener('click', ()=> setActiveClass(c));
+        tabs.appendChild(b);
+      }
+      // Activate user class by default
+      setActiveClass(session?session.classId:1);
+
+      // Button handlers
+      $('#publishBtn').onclick = publish;
+      $('#clearBtn').onclick = ()=>{ if(confirm('Delete ALL local posts?')){ localStorage.removeItem(PKEY); render(); }}
+    }
+
+    let activeClass = 1;
+    function setActiveClass(c){
+      activeClass = c;
+      $$('#classTabs .tab').forEach(t=>t.classList.toggle('active', +t.dataset.cid===c));
+      $('#activeClassTag').textContent = Class ${c};
+      render();
+      // also set posting class default
+      $('#postClass').value = c;
+    }
+
+    function getPosts(){ return load(PKEY, []); }
+    function putPosts(p){ save(PKEY, p); }
+
+    function publish(){
+      const title = $('#title').value.trim();
+      const category = $('#category').value;
+      const url = $('#videoUrl').value.trim();
+      const fileEl = $('#videoFile');
+      const author = $('#author').value.trim();
+      const anonymous = $('#anon').checked || !author;
+      const desc = $('#desc').value.trim();
+      const classId = parseInt($('#postClass').value||activeClass,10);
+
+      if(!title){ toast('Please add a title'); return; }
+      let src = url;
+      if(!src && fileEl.files && fileEl.files[0]){ src = URL.createObjectURL(fileEl.files[0]); }
+      if(!src){ toast('Add a video link or choose a file'); return; }
+
+      const posts = getPosts();
+      posts.unshift({ title, category, src, author, anonymous, desc, wow:0, createdAt:Date.now(), classId });
+      putPosts(posts);
+      $('#title').value=''; $('#videoUrl').value=''; $('#videoFile').value=''; $('#author').value=''; $('#desc').value=''; $('#anon').checked=true;
+      setActiveClass(classId);
+      toast('Published! 🎉');
+    }
+
+    function render(){
+      const feed = $('#feed');
+      const empty = $('#emptyState');
+      const posts = getPosts().filter(p=>p.classId===activeClass);
+
+      // remove old posts
+      $$('#feed .post').forEach(el=>el.remove());
+
+      if(!posts.length){ empty.style.display='block'; return; }
+      empty.style.display='none';
+
+      posts.forEach((p, idx)=>{
+        const card = document.createElement('article');
+        card.className='post';
+        card.innerHTML = `
+          <div class="media">
+            ${videoMarkup(p.src)}
+            <span class="badge">${escapeHtml(p.category)} • Class ${p.classId}</span>
+          </div>
+          <div class="content">
+            <div class="title">${escapeHtml(p.title)}</div>
+            <div class="meta">
+              <span>👤 ${p.anonymous ? 'Anonymous' : escapeHtml(p.author || 'Anonymous')}</span>
+              <span>🕒 ${new Date(p.createdAt).toLocaleString()}</span>
+            </div>
+            ${p.desc ? <p style="color:#cbd5e1;margin:10px 0 0;font-size:.95rem">${escapeHtml(p.desc)}</p> : ''}
+            <div class="actions">
+              <button class="reaction" data-action="wow" data-idx="${idx}">😮 <span>${p.wow}</span></button>
+              <button class="reaction" data-action="share" data-idx="${idx}">🔗 Share</button>
+              <button class="reaction" data-action="delete" data-idx="${idx}">🗑</button>
+            </div>
+          </div>`;
+        feed.appendChild(card);
+      });
+    }
+
+    // Handle feed button actions (wow/share/delete)
+    $('#feed').addEventListener('click', (e)=>{
+      const btn = e.target.closest('.reaction'); if(!btn) return;
+      const idx = +btn.dataset.idx; const posts = getPosts().filter(p=>p.classId===activeClass);
+      const all = getPosts(); // need original array to map index
+      const realIndex = all.findIndex((p)=> p===posts[idx]);
+      if(realIndex<0) return;
+
+      const action = btn.dataset.action;
+      if(action==='wow'){ all[realIndex].wow=(all[realIndex].wow||0)+1; save(PKEY, all); render(); }
+      if(action==='share'){
+        const url = all[realIndex].src;
+        try{
+          if(navigator.share){ navigator.share({title: all[realIndex].title, url}); }
+          else { navigator.clipboard.writeText(url); toast('Link copied ✅'); }
+        }catch{}
+      }
+      if(action==='delete'){
+        if(confirm('Delete this post?')){ all.splice(realIndex,1); save(PKEY, all); render(); }
+      }
+    });
+
+    // Populate class selects at load
+    classesOptions();
+    ensureAuth();
+
+    // Seed demo if empty
+    (function seed(){
+      const posts = load(PKEY, []);
+      if(posts.length) return;
+      const demo = [
+        { title:'Soft Hindi Cover', category:'Singing', src:'https://filesamples.com/samples/video/mp4/sample_960x400_ocean_with_audio.mp4', author:'Riya', anonymous:false, desc:'First try, be kind!', wow:3, createdAt:Date.now()-3600_000, classId:9 },
+        { title:'Classroom Dance Freestyle', category:'Dance', src:'https://filesamples.com/samples/video/mp4/sample_640x360.mp4', author:'Anonymous', anonymous:true, desc:'Posting anonymously because introvert 😅', wow:5, createdAt:Date.now()-7200_000, classId:6 }
+      ];
+      save(PKEY, demo);
+    })();
+  </script>
+</body>
+</html>
